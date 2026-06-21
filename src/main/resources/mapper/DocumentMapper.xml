@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- Document Mapper (DuckDB) -->
+<mapper namespace="com.linmu.so_backend.repository.DocumentMapper">
+
+    <!-- 插入文档（使用序列生成 ID） -->
+    <insert id="insert" parameterType="com.linmu.so_backend.repository.model.Document"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO documents (id, file_name, file_path, file_size)
+        VALUES (nextval('documents_seq'), #{fileName}, #{filePath}, #{fileSize})
+    </insert>
+
+    <!-- 根据 ID 查询 -->
+    <select id="selectById" resultType="com.linmu.so_backend.repository.model.Document">
+        SELECT id, file_name AS fileName, file_path AS filePath,
+               file_size AS fileSize, created_at AS createdAt
+        FROM documents
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据文件路径查询 -->
+    <select id="selectByFilePath" resultType="com.linmu.so_backend.repository.model.Document">
+        SELECT id, file_name AS fileName, file_path AS filePath,
+               file_size AS fileSize, created_at AS createdAt
+        FROM documents
+        WHERE file_path = #{filePath}
+    </select>
+
+    <!-- 查询所有文档 -->
+    <select id="selectAll" resultType="com.linmu.so_backend.repository.model.Document">
+        SELECT id, file_name AS fileName, file_path AS filePath,
+               file_size AS fileSize, created_at AS createdAt
+        FROM documents
+        ORDER BY created_at DESC
+    </select>
+
+    <!-- 删除文档 -->
+    <delete id="deleteById">
+        DELETE FROM documents WHERE id = #{id}
+    </delete>
+
+</mapper>

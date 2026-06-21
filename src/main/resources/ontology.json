@@ -1,0 +1,123 @@
+{
+  "metadata": {
+    "name": "MinimalUniversalOntology",
+    "version": "1.1",
+    "description": "跨领域通用最小本体，包含8个核心类、7个核心关系和3个核心属性，支持自发演化扩展。"
+  },
+  "classes": [
+    {
+      "id": "Person",
+      "label": "人",
+      "description": "现实中的人类个体。"
+    },
+    {
+      "id": "Organization",
+      "label": "组织",
+      "description": "人类组成的团体、机构、公司。"
+    },
+    {
+      "id": "Location",
+      "label": "地点",
+      "description": "物理位置或地理区域。"
+    },
+    {
+      "id": "Event",
+      "label": "事件",
+      "description": "在特定时间和空间发生的事情。"
+    },
+    {
+      "id": "Concept",
+      "label": "概念",
+      "description": "抽象的领域、主题、技术或思想。"
+    },
+    {
+      "id": "Artifact",
+      "label": "人造物",
+      "description": "人类创造的实体物品或数字内容。"
+    },
+    {
+      "id": "NaturalObject",
+      "label": "自然物",
+      "description": "自然界形成的、无生命的物理实体，如石头、河流、星球。"
+    },
+    {
+      "id": "Organism",
+      "label": "生物",
+      "description": "具有生命特征的非人生物体，如动植物、微生物。"
+    }
+  ],
+  "relations": [
+    {
+      "id": "worksFor",
+      "label": "就职于",
+      "description": "某人隶属于某组织",
+      "domain": ["Person"],
+      "range": ["Organization"]
+    },
+    {
+      "id": "locatedIn",
+      "label": "位于",
+      "description": "某实体处于某地理位置",
+      "domain": ["Person", "Organization", "Event", "Artifact", "NaturalObject", "Organism"],
+      "range": ["Location"]
+    },
+    {
+      "id": "partOf",
+      "label": "属于一部分",
+      "description": "某实体是另一个实体的组成部分",
+      "domain": ["Organization", "Location", "NaturalObject"],
+      "range": ["Organization", "Location", "NaturalObject"]
+    },
+    {
+      "id": "createdBy",
+      "label": "由...创造",
+      "description": "某产物由人或组织创造",
+      "domain": ["Artifact"],
+      "range": ["Person", "Organization"]
+    },
+    {
+      "id": "participatedIn",
+      "label": "参与",
+      "description": "某人或组织参与某事件",
+      "domain": ["Person", "Organization"],
+      "range": ["Event"]
+    },
+    {
+      "id": "hasTopic",
+      "label": "主题是",
+      "description": "某实体涉及某抽象概念",
+      "domain": ["Artifact", "Event", "Organization"],
+      "range": ["Concept"]
+    },
+    {
+      "id": "relatedTo",
+      "label": "相关",
+      "description": "兜底关系，描述无法精确归类的关联",
+      "domain": ["Any"],
+      "range": ["Any"]
+    }
+  ],
+  "attributes": [
+    {
+      "id": "name",
+      "label": "名称",
+      "description": "实体的名称",
+      "datatype": "string",
+      "appliesTo": ["All"]
+    },
+    {
+      "id": "description",
+      "label": "描述",
+      "description": "实体的一句话描述",
+      "datatype": "string",
+      "appliesTo": ["All"]
+    },
+    {
+      "id": "date",
+      "label": "日期",
+      "description": "与实体相关的时间戳（如成立时间、发生时间）",
+      "datatype": "date",
+      "appliesTo": ["Person", "Organization", "Event", "Artifact"]
+    }
+  ]
+}

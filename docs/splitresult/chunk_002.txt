@@ -1,0 +1,30 @@
+"beanName")` 显式指定要注入哪个 Bean。
+
+### 二、 `@Autowired` 的优缺点
+
+#### 优点
+1.  **极大简化代码**：省去了写 Setter 方法或构造器的麻烦，看起来非常清爽。
+2.  **降低耦合**：调用方不需要知道依赖的具体实现类，只需要声明接口类型即可，由 Spring 容器负责对接。
+
+#### 缺点（为什么不推荐在属性上用 @Autowired？）
+
+1.  **无法脱离 Spring 容器实例化（紧耦合）**：
+    如果你直接 `new MyClass()`，其内部 `@Autowired` 的属性全部是 `null`，极易引发 NPE。这导致你的类必须依赖 Spring 容器才能正常工作，无法独立使用或测试。
+2.  **无法声明为 `final`（破坏不可变性）**：
+    只能标注在非 final 属性上，这意味着依赖可以在运行时被反射修改，无法保证对象创建后状态不可变，存在线程安全隐患。
+3.  **掩盖设计坏味道（隐藏了过多的依赖）**：
+    如果一个类有 20 个 `@Autowired` 属性，代码看起来还是短短的 20 行。但如果用构造器注入，构造器就要写 20 个参数，这会**倒逼开发者意识到类太臃肿了，违反了单一职责原则**，从而去重构。
+4.  **容易导致 NPE（启动时不报错）**：
+    如果设置 `@Autowired(required = false)`，当容器中没有对应 Bean 时不会报错，属性为 null。后续代码如果不做判空直接调用，就会在运行期抛出 `NullPointerException`。
+
+### 三、 `@Autowired` 的底层原理
+
+Spring 是如何实现自动注入的？
+核心在于 **`AutowiredAnnotationBeanPostProcessor`**（一个 Bean 后置处理器）和 **反射机制**。
+
+整个过程可以分为三个核心阶段：
+
+#### 1. 元数据扫描阶段
+在 Spring 容器启动时，当准备创建一个 Bean 实例前，`AutowiredAnnotationBeanPostProcessor` 会拦截该 Bean 的 Class 元数据。
+*   它会扫描类中所有被 `@Autowired`（以及 `@Value`）标注的字段和方法。
+*   将这些信息封装成 `InjectionMetadata`（注入元数据）对象，并缓存在 Spring 中。

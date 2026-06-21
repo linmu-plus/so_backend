@@ -1,0 +1,28 @@
+userId, String productId) {
+        String userName = userService.getUserName(userId);
+        inventoryService.deductStock(productId, 1);
+        System.out.println(userName + " 的订单创建成功！");
+    }
+}
+```
+
+**构造器注入 + Lombok 极简写法（行业标配）：**
+```java
+@Service
+@RequiredArgsConstructor // Lombok 自动生成包含 final 字段的构造器
+public class OrderService {
+    
+    private final UserService userService;
+    private final InventoryService inventoryService;
+    public void createOrder(Long userId, String productId) {
+        // 直接使用，代码极度清爽
+        String userName = userService.getUserName(userId);
+        inventoryService.deductStock(productId, 1);
+        System.out.println(userName + " 的订单创建成功！");
+    }
+}
+```
+
+#### 例子三：Setter 注入（适用于可选依赖）
+
+在 Setter 方法上标注 `@Autowired`。如果容器中找不到该 Bean，可以通过 `@Autowired(required = false)` 允许不注入。

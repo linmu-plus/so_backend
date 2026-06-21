@@ -1,0 +1,32 @@
+deductStock(productId, 1);
+        System.out.println(userName + " 的订单创建成功！");
+    }
+}
+```
+
+**缺点**：代码看似最简洁，但无法声明为 `final`，类与 Spring 容器强耦合，无法脱离 Spring 独立 `new` 对象进行单元测试。
+
+#### 例子二：构造器注入（Spring 官方强烈推荐！！！）
+
+通过构造方法传入依赖，允许将字段声明为 `final`。**如果只有一个构造器，Spring 4.3+ 可以省略 `@Autowired` 注解。**
+
+```java
+@Service
+public class OrderService {
+    
+    // 声明为 final，保证不可变，线程安全
+    private final UserService userService;
+    private final InventoryService inventoryService;
+    // 唯一的构造器，@Autowired 可以省略
+    // @Autowired 
+    public OrderService(UserService userService, InventoryService inventoryService) {
+        this.userService = userService;
+        this.inventoryService = inventoryService;
+    }
+    public void createOrder(Long userId, String productId) {
+        String userName = userService.getUserName(userId);
+        inventoryService.deductStock(productId, 1);
+        System.out.println(userName + " 的订单创建成功！");
+    }
+}
+```

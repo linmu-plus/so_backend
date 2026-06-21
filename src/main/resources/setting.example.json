@@ -1,0 +1,34 @@
+{
+  "LLM_BASE_URL" : {
+    "description" : "对话模型的 API 地址",
+    "value" : "https://open.bigmodel.cn/api/paas/v4/"
+  },
+  "LLM_API_KEY" : {
+    "description" : "对话模型的 API 密钥",
+    "value" : ""
+  },
+  "LLM_MODEL_NAME" : {
+    "description" : "对话模型的名称",
+    "value" : "glm-4.7"
+  },
+  "EMBEDDING_BASE_URL" : {
+    "description" : "嵌入模型的 API 地址",
+    "value" : "http://localhost:11434/v1"
+  },
+  "EMBEDDING_API_KEY" : {
+    "description" : "嵌入模型的 API 密钥",
+    "value" : "embed-key"
+  },
+  "EMBEDDING_MODEL_NAME" : {
+    "description" : "嵌入模型的名称",
+    "value" : "qwen3-embedding:0.6b"
+  },
+  "data_dir" : {
+    "description" : "知识库文件目录",
+    "value" : "data/cache"
+  },
+  "graph_dir" : {
+    "description" : "知识图谱文件目录",
+    "value" : "data/graph_cache"
+  }
+}

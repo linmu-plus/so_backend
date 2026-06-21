@@ -1,0 +1,40 @@
+ctStock(productId, 1);
+        System.out.println(userName + " 的订单创建成功！");
+    }
+}
+```
+
+#### 例子三：Setter 注入（适用于可选依赖）
+
+在 Setter 方法上标注 `@Autowired`。如果容器中找不到该 Bean，可以通过 `@Autowired(required = false)` 允许不注入。
+
+```java
+@Service
+public class OrderService {
+    
+    private UserService userService;
+    private InventoryService inventoryService;
+    @Autowired
+    public void setUserService(UserService userService) {
+        this.userService = userService;
+    }
+    @Autowired(required = false) // 如果容器里没有 InventoryService，不会报错，属性为 null
+    public void setInventoryService(InventoryService inventoryService) {
+        this.inventoryService = inventoryService;
+    }
+}
+```
+
+#### 例子四：使用 @Qualifier 处理多个同类型 Bean
+
+假设 `UserService` 有两个实现类：`NormalUserService` 和 `VipUserService`，都标注了 `@Service`。
+```java
+@Service
+public class NormalUserService implements UserService { ... }
+@Service
+public class VipUserService implements UserService { ... }
+```
+
+此时，如果直接使用 `@Autowired`，Spring 不知道该注入哪一个，启动会报错：`NoUniqueBeanDefinitionException`。
+
+**解决方案：使用 `@Qualifier` 指定名称**

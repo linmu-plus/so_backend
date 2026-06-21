@@ -1,0 +1,52 @@
+xception`，**尽早暴露错误**。而属性注入 `@Autowired` 默认是允许循环依赖的（通过三级缓存的早期引用），这容易埋下运行时的隐患。
+4.  **代码健壮性**：如果依赖太多，构造器参数会爆炸，强迫你重构，这符合单一职责原则。
+
+### 快速开始（示例）
+
+通过一个常见的业务场景——**创建订单**，来演示 `@Autowired` 的不同注入方式，以及如何解决多实现类冲突的问题。
+
+#### 场景准备：定义两个服务
+首先，我们有两个需要被注入的 Bean：`UserService` 和 `InventoryService`。
+```java
+// 1. 用户服务
+@Service
+public class UserService {
+    public String getUserName(Long userId) {
+        return "用户张三";
+    }
+}
+// 2. 库存服务
+@Service
+public class InventoryService {
+    public boolean deductStock(String productId, int count) {
+        System.out.println("扣减库存成功");
+        return true;
+    }
+}
+```
+
+#### 例子一：属性注入（最常见，但不推荐）
+
+直接在属性上标注 `@Autowired`，Spring 会通过反射将依赖注入。
+
+```java
+@Service
+public class OrderService {
+    
+    // 直接在属性上标注
+    @Autowired
+    private UserService userService;
+    
+    @Autowired
+    private InventoryService inventoryService;
+    public void createOrder(Long userId, String productId) {
+        String userName = userService.getUserName(userId);
+        inventoryService.deductStock(productId, 1);
+        System.out.println(userName + " 的订单创建成功！");
+    }
+}
+```
+
+**缺点**：代码看似最简洁，但无法声明为 `final`，类与 Spring 容器强耦合，无法脱离 Spring 独立 `new` 对象进行单元测试。
+
+#### 例子二：构造器注入（Spring 官方强烈推荐！！！）

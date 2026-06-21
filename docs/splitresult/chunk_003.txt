@@ -1,0 +1,24 @@
+阶段
+在 Spring 容器启动时，当准备创建一个 Bean 实例前，`AutowiredAnnotationBeanPostProcessor` 会拦截该 Bean 的 Class 元数据。
+*   它会扫描类中所有被 `@Autowired`（以及 `@Value`）标注的字段和方法。
+*   将这些信息封装成 `InjectionMetadata`（注入元数据）对象，并缓存在 Spring 中。
+
+#### 2. 依赖解析与查找阶段
+当 Bean 实例化后（构造器执行完毕，对象已创建），Spring 开始进行属性填充。此时触发注入逻辑：
+*   对于每一个需要注入的依赖，Spring 会调用 `DefaultListableBeanFactory.doResolveDependency()` 方法去容器中找 Bean。
+*   **匹配算法**：
+    1.  按类型找：如果在容器中找到了唯一匹配的 Bean，直接返回。
+    2.  多个匹配处理：如果找到多个同类型的 Bean，Spring 会尝试按名称匹配（即看哪个 Bean 的名字和 `@Autowired` 标注的属性名一致）。
+    3.  `@Qualifier` 处理：如果有 `@Qualifier`，则按 `@Qualifier` 指定的名称精确查找。
+    4.  如果最终找不到，且 `required=true`（默认），抛出 `NoSuchBeanDefinitionException`；若 `required=false`，返回 `null`。
+
+#### 3. 反射注入阶段
+找到目标 Bean 后，Spring 利用 Java 的**反射机制**强行将值设进去：
+*   **属性注入**：通过 `Field.set(targetObj, injectedBean)` 突破 private 访问控制，直接赋值。
+*   **方法注入**：通过 `Method.invoke(targetObj, injectedBean)` 调用 Setter 或普通方法。
+
+### 四、 最佳实践：现在该用什么？
+
+鉴于属性注入 `@Autowired` 的诸多缺点，Spring 官方从 4.3 版本开始强烈推荐**构造器注入**。
+
+#### 推荐写法：构造器注入 + Lombok

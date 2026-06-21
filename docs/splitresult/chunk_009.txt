@@ -1,0 +1,34 @@
+erService { ... }
+@Service
+public class VipUserService implements UserService { ... }
+```
+
+此时，如果直接使用 `@Autowired`，Spring 不知道该注入哪一个，启动会报错：`NoUniqueBeanDefinitionException`。
+
+**解决方案：使用 `@Qualifier` 指定名称**
+
+配合属性注入：
+```java
+@Service
+public class OrderService {
+    
+    @Autowired
+    @Qualifier("vipUserService") // 明确指定注入名为 vipUserService 的 Bean
+    private UserService userService;
+}
+```
+
+配合构造器注入（推荐）：
+```java
+@Service
+@RequiredArgsConstructor
+public class OrderService {
+    
+    // 在参数上使用 @Qualifier
+    private final UserService userService;
+    // 手写构造器时使用
+    public OrderService(@Qualifier("vipUserService") UserService userService) {
+        this.userService = userService;
+    }
+}
+```

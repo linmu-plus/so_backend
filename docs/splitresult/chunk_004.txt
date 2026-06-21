@@ -1,0 +1,29 @@
+破 private 访问控制，直接赋值。
+*   **方法注入**：通过 `Method.invoke(targetObj, injectedBean)` 调用 Setter 或普通方法。
+
+### 四、 最佳实践：现在该用什么？
+
+鉴于属性注入 `@Autowired` 的诸多缺点，Spring 官方从 4.3 版本开始强烈推荐**构造器注入**。
+
+#### 推荐写法：构造器注入 + Lombok
+
+```java
+@Service
+@RequiredArgsConstructor // Lombok 注解，为所有 final 字段生成构造器
+public class OrderService {
+    
+    private final UserService userService; // 声明为 final，不可变
+    private final PaymentService paymentService; // 声明为 final，不可变
+    
+    // 不需要写 @Autowired！Spring 4.3+ 如果只有一个构造器，会自动注入
+}
+```
+#### 为什么构造器注入更好？
+1.  **允许 `final` 修饰**：保证了依赖不可变，对象创建完成时已经是完备状态，线程安全。
+2.  **脱离容器也能用**：不依赖 Spring 容器，你可以直接 `new OrderService(userService, paymentService)` 进行单元测试。
+3.  **防止循环依赖**：如果 A 依赖 B，B 依赖 A，使用构造器注入在 Spring 启动时会直接抛出 `BeanCurrentlyInCreationException`，**尽早暴露错误**。而属性注入 `@Autowired` 默认是允许循环依赖的（通过三级缓存的早期引用），这容易埋下运行时的隐患。
+4.  **代码健壮性**：如果依赖太多，构造器参数会爆炸，强迫你重构，这符合单一职责原则。
+
+### 快速开始（示例）
+
+通过一个常见的业务场景——**创建订单**，来演示 `@Autowired` 的不同注入方式，以及如何解决多实现类冲突的问题。

@@ -1,0 +1,52 @@
+# --- Maven ---
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+*.jar
+*.war
+
+# --- IDE ---
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+bin/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- 日志 ---
+*.log
+logs/
+
+# --- 数据文件 ---
+data/
+*.db
+*.db.wal
+
+# --- 环境配置 ---
+.env
+*.local
+application-local.properties
+application-dev.properties
+
+# --- 运行时配置（含 API Key 等敏感信息） ---
+src/main/resources/setting.json
+
+# --- 上传/临时文件 ---
+uploads/
+temp/
+*.tmp
+
+# --- help-docs 构建输出 (如果使用) ---
+node_modules/
